@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Marks Calculator</title>
+    <style>
+        :root {
+            --ink: #17211b;
+            --muted: #68736d;
+            --paper: #f7f8f4;
+            --green: #1f6a4a;
+            --green-dark: #155238;
+            --line: #dfe5df;
+            --red: #a33a32;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--ink);
+            background:
+                linear-gradient(rgba(31, 106, 74, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(31, 106, 74, 0.035) 1px, transparent 1px),
+                var(--paper);
+            background-size: 24px 24px;
+        }
+
+        .shell {
+            width: min(980px, calc(100% - 32px));
+            margin: 48px auto;
+        }
+
+        header {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 18px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(32px, 5vw, 54px);
+            line-height: 0.95;
+            font-weight: 700;
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .year {
+            color: var(--muted);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 13px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 24px;
+        }
+
+        .form-panel,
+        .result-panel {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+        }
+
+        .form-panel { padding: 28px; }
+
+        .section-title {
+            margin: 0 0 22px;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        .field { margin-bottom: 18px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        input {
+            width: 100%;
+            height: 46px;
+            border: 1px solid #ccd6ce;
+            border-radius: 6px;
+            background: #fff;
+            color: var(--ink);
+            padding: 0 13px;
+            font: 16px Arial, Helvetica, sans-serif;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(31, 106, 74, 0.10);
+        }
+
+        .subjects {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            width: 100%;
+            height: 48px;
+            margin-top: 6px;
+            border: 0;
+            border-radius: 6px;
+            background: var(--green);
+            color: #fff;
+            font: 700 14px Arial, Helvetica, sans-serif;
+            cursor: pointer;
+        }
+
+        button:hover { background: var(--green-dark); }
+
+        .error {
+            min-height: 18px;
+            margin: 10px 0 0;
+            color: var(--red);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+        }
+
+        .result-panel {
+            min-height: 350px;
+            padding: 28px;
+            background: var(--green);
+            color: #fff;
+        }
+
+        .result-panel .section-title { color: #cfe1d6; }
+
+        .student-name {
+            min-height: 58px;
+            margin: 0 0 20px;
+            font-size: 28px;
+            line-height: 1.1;
+        }
+
+        .percentage {
+            font-size: 64px;
+            line-height: 1;
+            margin: 0 0 4px;
+        }
+
+        .percentage-label {
+            color: #cfe1d6;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .metric {
+            border-top: 1px solid rgba(255, 255, 255, 0.22);
+            padding-top: 12px;
+        }
+
+        .metric-label {
+            display: block;
+            color: #cfe1d6;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .metric-value {
+            display: block;
+            margin-top: 5px;
+            font-size: 22px;
+        }
+
+        @media (max-width: 760px) {
+            .shell { margin: 28px auto; }
+            header { align-items: start; }
+            .layout { grid-template-columns: 1fr; }
+            .subjects { grid-template-columns: 1fr; }
+            .result-panel { min-height: 280px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <header>
+            <div>
+                <div class="eyebrow">Academic record</div>
+                <h1>Marks Calculator</h1>
+            </div>
+            <div class="year">Student result</div>
+        </header>
+
+        <div class="layout">
+            <section class="form-panel">
+                <h2 class="section-title">Enter details</h2>
+                <form id="marksForm">
+                    <div class="field">
+                        <label for="studentName">Student name</label>
+                        <input id="studentName" type="text" placeholder="Enter name" autocomplete="off">
+                    </div>
+
+                    <div class="subjects">
+                        <div class="field">
+                            <label for="math">Math</label>
+                            <input id="math" type="number" min="0" max="100" step="0.01" placeholder="0-100" required>
+                        </div>
+                        <div class="field">
+                            <label for="science">Science</label>
+                            <input id="science" type="number" min="0" max="100" step="0.01" placeholder="0-100" required>
+                        </div>
+                        <div class="field">
+                            <label for="english">English</label>
+                            <input id="english" type="number" min="0" max="100" step="0.01" placeholder="0-100" required>
+                        </div>
+                    </div>
+
+                    <button type="submit">Calculate result</button>
+                    <p id="error" class="error" aria-live="polite"></p>
+                </form>
+            </section>
+
+            <aside class="result-panel" aria-live="polite">
+                <h2 class="section-title">Student result</h2>
+                <p id="studentNameOut" class="student-name">Awaiting details</p>
+                <p id="percentageOut" class="percentage">--</p>
+                <div class="percentage-label">Percentage</div>
+
+                <div class="result-grid">
+                    <div class="metric">
+                        <span class="metric-label">Total</span>
+                        <strong id="totalOut" class="metric-value">-- / 300</strong>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Grade</span>
+                        <strong id="gradeOut" class="metric-value">--</strong>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Status</span>
+                        <strong id="statusOut" class="metric-value">--</strong>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script>
+        const form = document.getElementById("marksForm");
+        const error = document.getElementById("error");
+
+        function getGrade(percentage) {
+            if (percentage >= 90) return "A+";
+            if (percentage >= 80) return "A";
+            if (percentage >= 70) return "B";
+            if (percentage >= 60) return "C";
+            if (percentage >= 50) return "D";
+            return "F";
+        }
+
+        form.addEventListener("submit", function (event) {
+            event.preventEvent?.();
+            event.preventDefault();
+
+            const nameInput = document.getElementById("studentName");
+            const inputs = ["math", "science", "english"]
+                .map((id) => document.getElementById(id));
+
+            const name = nameInput.value.trim() || "Student";
+            const marks = inputs.map((input) => Number(input.value));
+
+            if (marks.some((mark) => inputIsInvalid(mark))) {
+                error.textContent = "Please enter all marks between 0 and 100.";
+                return;
+            }
+
+            error.textContent = "";
+            const total = marks.reduce((sum, mark) => sum + mark, 0);
+            const percentage = total / marks.length;
+            const grade = getGrade(percentage);
+            const status = marks.every((mark) => mark >= 40) ? "PASS" : "FAIL";
+
+            document.getElementById("studentNameOut").textContent = name;
+            document.getElementById("percentageOut").textContent = percentage.toFixed(2) + "%";
+            document.getElementById("totalOut").textContent = total.toFixed(2).replace(".00", "") + " / 300";
+            document.getElementById("gradeOut").textContent = grade;
+            document.getElementById("statusOut").textContent = status;
+        });
+
+        function inputIsInvalid(mark) {
+            return !Number.isFinite(mark) || mark < 0 || mark > 100;
+        }
+    </script>
+</body>
+</html>
